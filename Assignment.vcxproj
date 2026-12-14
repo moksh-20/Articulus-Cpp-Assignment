@@ -81,11 +81,14 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="Canvas.cpp" />
+    <ClCompile Include="CircleFitter.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="MyCanvas.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Canvas.h" />
+    <ClInclude Include="CircleFitter.h" />
+    <ClInclude Include="Header.h" />
     <ClInclude Include="MyCanvas.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

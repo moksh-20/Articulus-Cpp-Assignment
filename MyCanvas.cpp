@@ -1,5 +1,7 @@
 #include <cmath>
 #include "MyCanvas.h"
+#include "CircleFitter.h"
+#include <string>
 #include <iostream>
 #include <algorithm>
 
@@ -227,100 +229,22 @@ void MyCanvas::togglePointSelection(int x, int y)
 
 void MyCanvas::calculateBestFitCircle()
 {
-    int n = selectedPoints.size();
+    FittedCircle result{};
+    std::string errorMessage;
 
-    if (n < 3)
+    if (!CircleFitter::fitCircle(
+        selectedPoints,
+        result,
+        errorMessage))
     {
-        std::cout << "Select at least 3 points." << std::endl;
+        std::cout << errorMessage << std::endl;
         bestFitCreated = false;
         return;
     }
 
-    double sumX = 0;
-    double sumY = 0;
-    double sumX2 = 0;
-    double sumY2 = 0;
-    double sumXY = 0;
-    double sumX3 = 0;
-    double sumY3 = 0;
-    double sumX2Y = 0;
-    double sumXY2 = 0;
-
-    for (const auto& point : selectedPoints)
-    {
-        double x = point.first;
-        double y = point.second;
-
-        double x2 = x * x;
-        double y2 = y * y;
-
-        sumX += x;
-        sumY += y;
-        sumX2 += x2;
-        sumY2 += y2;
-        sumXY += x * y;
-        sumX3 += x2 * x;
-        sumY3 += y2 * y;
-        sumX2Y += x2 * y;
-        sumXY2 += x * y2;
-    }
-    double meanX = sumX / n;
-    double meanY = sumY / n;
-
-    double Suu = 0;
-    double Svv = 0;
-    double Suv = 0;
-    double Suuu = 0;
-    double Svvv = 0;
-    double Suvv = 0;
-    double Svuu = 0;
-
-    for (const auto& point : selectedPoints)
-    {
-        double u = point.first - meanX;
-        double v = point.second - meanY;
-
-        double u2 = u * u;
-        double v2 = v * v;
-
-        Suu += u2;
-        Svv += v2;
-        Suv += u * v;
-
-        Suuu += u2 * u;
-        Svvv += v2 * v;
-        Suvv += u * v2;
-        Svuu += v * u2;
-    }
-
-    double determinant = Suu * Svv - Suv * Suv;
-
-    if (fabs(determinant) < 1e-9)
-    {
-        std::cout << "Cannot calculate circle: points are collinear." << std::endl;
-        bestFitCreated = false;
-        return;
-    }
-
-    double rhsU = 0.5 * (Suuu + Suvv);
-    double rhsV = 0.5 * (Svvv + Svuu);
-
-    double centerU = (rhsU * Svv - rhsV * Suv) / determinant;
-    double centerV = (rhsV * Suu - rhsU * Suv) / determinant;
-
-    bestFitCenterX = meanX + centerU;
-    bestFitCenterY = meanY + centerV;
-    double totalRadius = 0;
-
-    for (const auto& point : selectedPoints)
-    {
-        double dx = point.first - bestFitCenterX;
-        double dy = point.second - bestFitCenterY;
-
-        totalRadius += sqrt(dx * dx + dy * dy);
-    }
-
-    bestFitRadius = totalRadius / n;
+    bestFitCenterX = result.centerX;
+    bestFitCenterY = result.centerY;
+    bestFitRadius = result.radius;
 
     bestFitCreated = true;
 
@@ -328,4 +252,6 @@ void MyCanvas::calculateBestFitCircle()
     std::cout << "Center: (" << bestFitCenterX
         << ", " << bestFitCenterY << ")" << std::endl;
     std::cout << "Radius: " << bestFitRadius << std::endl;
+
+    refresh();
 }
